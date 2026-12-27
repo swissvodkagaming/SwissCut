@@ -1,0 +1,7 @@
+SwissCut
+Copyright 2026 SwissCut contributors
+
+The original SwissCut code and artwork are distributed under the Apache License, Version 2.0.
+The Windows distribution includes Microsoft .NET and WPF, with their notices in Licenses.
+The Windows installer uses Inno Setup by Jordan Russell and Martijn Laan.
+FFmpeg, speech models, AI servers and operating system fonts are supplied separately.

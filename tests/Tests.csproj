@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+ <PropertyGroup><TargetFramework>net8.0-windows</TargetFramework><OutputType>Exe</OutputType><UseWPF>true</UseWPF><ImplicitUsings>enable</ImplicitUsings><NuGetAudit>false</NuGetAudit></PropertyGroup>
+ <ItemGroup><ProjectReference Include="../SwissCut.csproj"/></ItemGroup>
+ <ItemGroup><Resource Include="../Assets/SwissCut.ico;../Assets/SwissCut.png"><Link>Assets/%(Filename)%(Extension)</Link></Resource></ItemGroup>
+</Project>
