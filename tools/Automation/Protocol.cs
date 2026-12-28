@@ -28,7 +28,7 @@ static class Protocol
                 await gate.WaitAsync(timeout.Token);
                 try{
                     object result=method switch{
-                        "initialize"=>new{protocolVersion="2025-06-18",capabilities=new{tools=new{}},serverInfo=new{name="SwissCut",version="0.2.0-alpha.1"}},
+                        "initialize"=>new{protocolVersion="2025-06-18",capabilities=new{tools=new{}},serverInfo=new{name="SwissCut",version="0.3.0-alpha.1"}},
                         "ping"=>new{}, "tools/list"=>new{tools=workspace.Tools()},
                         "tools/call"=>Result(await workspace.Call(args["name"]!.GetValue<string>(),args["arguments"]?.AsObject()??new(),timeout.Token)),
                         _=>throw new NotSupportedException("Unknown method.")

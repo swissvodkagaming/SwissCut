@@ -71,6 +71,7 @@ public static class Vault
     [DllImport("advapi32.dll",CharSet=CharSet.Unicode)]static extern bool CredDeleteW(string target,uint type,uint flags);
     static string Target(Uri url)=>"SwissCut/"+Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(url.AbsoluteUri)));
     public static void Save(Uri url,string secret){
+        if(!OperatingSystem.IsWindows())throw new PlatformNotSupportedException("Use session-only credentials on Linux.");
         if(secret==""){CredDeleteW(Target(url),1,0);return;}
         var c=new Credential{Type=1,Target=Target(url),User="SwissCut",Comment="Provider credential",Persist=2,
             Size=(uint)secret.Length*2,Blob=Marshal.StringToCoTaskMemUni(secret)};
@@ -78,6 +79,7 @@ public static class Vault
         finally{Marshal.ZeroFreeCoTaskMemUnicode(c.Blob);}
     }
     public static string Read(Uri url){
+        if(!OperatingSystem.IsWindows())return "";
         if(!CredReadW(Target(url),1,0,out var ptr))return "";
         try{var c=Marshal.PtrToStructure<Credential>(ptr);return Marshal.PtrToStringUni(c.Blob,(int)c.Size/2)??"";}
         finally{CredFree(ptr);}

@@ -7,9 +7,9 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <ApplicationIcon>Assets\SwissCut.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>0.2.0-alpha.1</Version>
+    <Version>0.3.0-alpha.1</Version>
     <NuGetAudit>false</NuGetAudit>
-    <DefaultItemExcludes>$(DefaultItemExcludes);release/**;work/**;tests/**;tools/**</DefaultItemExcludes>
+    <DefaultItemExcludes>$(DefaultItemExcludes);release/**;work/**;tests/**;tools/**;linux/**</DefaultItemExcludes>
   </PropertyGroup>
   <ItemGroup>
     <Resource Include="Assets\SwissCut.ico;Assets\SwissCut.png"/>

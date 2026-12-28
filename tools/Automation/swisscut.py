@@ -10,9 +10,10 @@ import time
 
 class SwissCut:
     def __init__(self, root, permissions="read", executable=None):
-        exe = executable or os.getenv("SWISSCUT_CLI") or shutil.which("SwissCut.Cli.exe") or Path(__file__).with_name("SwissCut.Cli.exe")
-        if not Path(exe).is_file() and (Path(__file__).parents[2] / "SwissCut.Cli.exe").is_file():
-            exe = Path(__file__).parents[2] / "SwissCut.Cli.exe"
+        binary = "SwissCut.Cli.exe" if os.name == "nt" else "SwissCut.Cli"
+        exe = executable or os.getenv("SWISSCUT_CLI") or shutil.which(binary) or Path(__file__).with_name(binary)
+        if not Path(exe).is_file() and (Path(__file__).parents[2] / binary).is_file():
+            exe = Path(__file__).parents[2] / binary
         self.server = subprocess.Popen([exe, "mcp", Path(root).resolve(), permissions],
                                        stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                        encoding="utf-8", text=True)

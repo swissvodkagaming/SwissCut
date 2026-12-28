@@ -37,6 +37,10 @@ with SwissCut(folder) as sc:
     reject("save", path="bad.swisscut")
     reject("create")
     reject("probe", path="../input.mp4")
+    if os.name != "nt":
+        (folder / "link.mp4").symlink_to(folder / "input.mp4")
+        reject("probe", path="link.mp4")
+        reject("probe", path=str(folder).upper() + "/input.mp4")
     reject("probe", path="input.mp4:secret.wav")
     reject("probe", path="input.mp4", unknown=0)
 

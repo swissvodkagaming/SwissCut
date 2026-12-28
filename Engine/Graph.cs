@@ -1,4 +1,6 @@
+#if WINDOWS
 using System.Windows.Media.Imaging;
+#endif
 using System.Text.RegularExpressions;
 namespace SwissCut;
 public record Render(Project Project,Preferences Prefs,int Start,int Count,int Width,int Height,int Rate,int Samples=48000,bool Preview=false,bool Alpha=false)
@@ -13,6 +15,7 @@ public sealed class Graph:IDisposable
     int input;
     static string F(double x)=>x.ToString("0.#########",CultureInfo.InvariantCulture);
     static string ColorCode(string s)=>Regex.IsMatch(s,@"^#[0-9A-Fa-f]{6}$")?s:throw new InvalidDataException("Use a six-digit color, for example #FF3560.");
+#if WINDOWS
     static void Title(string file,string text,Style f,int w,int h)
     {
         Exception? error=null;
@@ -36,6 +39,9 @@ public sealed class Graph:IDisposable
         thread.SetApartmentState(ApartmentState.STA);thread.Start();thread.Join();
         if(error!=null)throw error;
     }
+#else
+    static void Title(string file,string text,Style f,int w,int h)=>LinuxTitle.Write(file,text,f,w,h,ColorCode(f.Ink));
+#endif
     public Graph(Render r,bool video,bool audio,bool hw=false)
     {
         Folder=Path.Combine(r.Prefs.Cache,"Jobs",Guid.NewGuid().ToString("N"));Directory.CreateDirectory(Folder);
@@ -217,7 +223,7 @@ public sealed class Graph:IDisposable
         if(video)lines.Add($"[v{layer}]"+(gpu?"hwdownload,format=yuv420p,":"")+$"trim=duration={length}[picture]");
         if(audio)lines.Add(string.Concat(mixes)+$"amix=inputs={mixes.Count}:normalize=0:duration=first,atrim=duration={length}[sound]");
         File.WriteAllText(Path.Combine(Folder,"graph.txt"),string.Join(";\n",lines));
-        Args.AddRange(["-/filter_complex","graph.txt"]);
+        Args.AddRange([Media.GraphOption,"graph.txt"]);
         if(video)Args.AddRange(["-map","[picture]"]);
         if(audio)Args.AddRange(["-map","[sound]"]);
         Args.AddRange(["-t",length]);

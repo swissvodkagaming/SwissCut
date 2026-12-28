@@ -2,17 +2,30 @@ using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+#if WINDOWS
 using System.Windows.Media.Imaging;
+#endif
 namespace SwissCut;
 public static class Media
 {
     public static bool Restricted {get;set;}
+    // FFmpeg 6 (Ubuntu 24.04) predates option-file syntax. FFmpeg 9 dropped the old spelling.
+    static readonly Lazy<string> graphOption=new(()=>{
+        using var ff=new Process{StartInfo=new(Tool("ffmpeg")){
+            UseShellExecute=false,RedirectStandardOutput=true,CreateNoWindow=true,Arguments="-version"}};
+        ff.Start();
+        var report=ff.StandardOutput.ReadToEnd();ff.WaitForExit();
+        var version=System.Text.RegularExpressions.Regex.Match(report,@"libavfilter\s+(\d+)");
+        return version.Success&&int.Parse(version.Groups[1].Value)<10?"-filter_complex_script":"-/filter_complex";
+    });
+    public static string GraphOption=>graphOption.Value;
     public static string Tool(string name){
-        var local=Path.Combine(AppContext.BaseDirectory,name+".exe");
+        string binary=OperatingSystem.IsWindows()?name+".exe":name;
+        var local=Path.Combine(AppContext.BaseDirectory,binary);
         if(File.Exists(local))return local;
-        foreach(var dir in (Environment.GetEnvironmentVariable("PATH")??"").Split(';')){
+        foreach(var dir in (Environment.GetEnvironmentVariable("PATH")??"").Split(Path.PathSeparator)){
             if(!Path.IsPathFullyQualified(dir))continue;
-            var file=Path.Combine(dir,name+".exe");if(File.Exists(file))return file;
+            var file=Path.Combine(dir,binary);if(File.Exists(file))return file;
         }
         throw new FileNotFoundException("Install FFmpeg and ffprobe on PATH.");
     }
@@ -67,15 +80,18 @@ public static class Media
         a.Seconds=a.Still?5:duration;
         return a;
     }
+#if WINDOWS
     public static BitmapImage Image(byte[] data){
         using var ms=new MemoryStream(data);
         var b=new BitmapImage();b.BeginInit();b.CacheOption=BitmapCacheOption.OnLoad;b.StreamSource=ms;b.EndInit();b.Freeze();return b;
     }
+#endif
     public static string CacheFile(Asset a,Preferences prefs,string suffix){
         var fi=new FileInfo(a.Path);
         var key=a.Path+"|"+fi.Length+"|"+fi.LastWriteTimeUtc.Ticks;
         return Path.Combine(prefs.Cache,"SwissCut-v1",Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(key)))+suffix);
     }
+#if WINDOWS
     public static async Task<BitmapImage> Thumb(Asset a,Preferences prefs,bool wave,CancellationToken ct){
         var file=CacheFile(a,prefs,wave?".wave.png":".thumb.png"); Directory.CreateDirectory(Path.GetDirectoryName(file)!);
         if(File.Exists(file))return Image(await File.ReadAllBytesAsync(file,ct));
@@ -85,6 +101,7 @@ public static class Media
         if(!File.Exists(file)){try{await File.WriteAllBytesAsync(file,bytes);}catch(IOException){}}
         return result;
     }
+#endif
     public static async Task Proxy(Asset a,Preferences prefs,CancellationToken ct){
         var file=CacheFile(a,prefs,".proxy.mp4");if(File.Exists(file))return;
         Directory.CreateDirectory(Path.GetDirectoryName(file)!);

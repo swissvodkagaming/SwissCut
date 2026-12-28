@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>SwissCut.Cli</AssemblyName>
+    <Version>0.3.0-alpha.1</Version>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Core/*.cs;../Engine/*.cs;../tools/Automation/*.cs"
+             Exclude="../Engine/Playback.cs;../Engine/Capabilities.cs" />
+    <Using Include="System.Globalization"/>
+  </ItemGroup>
+</Project>

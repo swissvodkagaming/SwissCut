@@ -36,7 +36,7 @@ static class Program
     }
     static async Task<Project> Build(Recipe job,string folder){
         var p=new Project();var s=p.Seq;s.Name=job.Name??"Sequence 1";
-        var sources=new Dictionary<string,Asset>(StringComparer.OrdinalIgnoreCase);
+        var sources=new Dictionary<string,Asset>(OperatingSystem.IsWindows()?StringComparer.OrdinalIgnoreCase:StringComparer.Ordinal);
         foreach(var item in job.Clips){
             if((item.File==null)==(item.Text==null))throw new ArgumentException("Supply exactly one File or Text per clip.");
             if(item.File==null)continue;
@@ -131,7 +131,7 @@ static class Program
     static async Task<int> Main(string[] args){
         CultureInfo.DefaultThreadCurrentCulture=CultureInfo.InvariantCulture;
         // Minimal MCP environments may omit WINDIR, which WPF uses to locate fonts.
-        if(string.IsNullOrEmpty(Environment.GetEnvironmentVariable("WINDIR")))
+        if(OperatingSystem.IsWindows()&&string.IsNullOrEmpty(Environment.GetEnvironmentVariable("WINDIR")))
             Environment.SetEnvironmentVariable("WINDIR",Environment.GetFolderPath(Environment.SpecialFolder.Windows));
         Console.CancelKeyPress+=(_,ev)=>{ev.Cancel=true;Stop.Cancel();};
         try{

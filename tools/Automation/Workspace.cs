@@ -32,7 +32,8 @@ sealed class Workspace
                Regex.IsMatch(s,@"^(CON|PRN|AUX|NUL|COM\d|LPT\d)(\.|$)",RegexOptions.IgnoreCase)))
             throw new UnauthorizedAccessException("Use a simple filename inside the workspace.");
         string path=Path.GetFullPath(name,root);
-        if(!path.StartsWith(root+"\\",StringComparison.OrdinalIgnoreCase)||path[2..].Contains(':')||
+        var comparison=OperatingSystem.IsWindows()?StringComparison.OrdinalIgnoreCase:StringComparison.Ordinal;
+        if(!path.StartsWith(root+Path.DirectorySeparatorChar,comparison)||path[Path.GetPathRoot(path)!.Length..].Contains(':')||
            !types.Split(' ').Contains(Path.GetExtension(path).TrimStart('.').ToLowerInvariant()))
             throw new UnauthorizedAccessException("Outside workspace or unsupported file extension.");
         CheckLinks(path);

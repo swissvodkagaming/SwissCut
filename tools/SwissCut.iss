@@ -1,8 +1,8 @@
 [Setup]
 AppId={{99FC7F21-86CC-4DD7-9C3D-C1AC63F17B82}
 AppName=SwissCut
-AppVersion=0.2.0-alpha.1
-VersionInfoVersion=0.2.0.1
+AppVersion=0.3.0-alpha.1
+VersionInfoVersion=0.3.0.1
 VersionInfoProductName=SwissCut
 DefaultDirName={localappdata}\Programs\SwissCut Alpha
 DefaultGroupName=SwissCut
