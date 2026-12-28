@@ -1,6 +1,30 @@
 namespace SwissCut;
 public sealed partial class Sequence
 {
+    // In/out edits split at frame boundaries to keep source offsets, automation and reverse playback intact.
+    public void EditRange(int first,int end,string mode){
+        if(first<0||end<=first||end>End||mode is not ("lift" or "extract" or "keep" or "mute"))
+            throw new ArgumentException("Choose a valid in/out range.");
+        if(mode=="keep"&&Tracks.Any(t=>t.Locked))throw new InvalidOperationException("Unlock all tracks to isolate a range.");
+        foreach(var boundary in new[]{end,first})
+            foreach(var c in Clips.Where(c=>!Tracks[c.Lane].Locked&&c.Start<boundary&&boundary<c.End).ToArray())
+                Split(c,boundary);
+        foreach(var c in Clips.Where(c=>!Tracks[c.Lane].Locked).ToArray()){
+            bool inside=c.Start>=first&&c.End<=end;
+            if(mode=="mute"){
+                if(inside){
+                    c.Fx.Volume=0;
+                    c.Fx.Keys=c.Fx.Keys.Select(k=>k with{Volume=0}).ToList();
+                }
+            }else if(inside==(mode!="keep"))Clips.Remove(c);
+            else if(mode=="keep")c.Start-=first;
+            else if(mode=="extract"&&c.Start>=end)c.Start-=end-first;
+        }
+        if(mode=="extract")Marks=Marks.Where(m=>m.Frame<first||m.Frame>=end)
+            .Select(m=>m.Frame>=end?m with{Frame=m.Frame-(end-first)}:m).ToList();
+        if(mode=="keep")Marks=Marks.Where(m=>m.Frame>=first&&m.Frame<end)
+            .Select(m=>m with{Frame=m.Frame-first}).ToList();
+    }
     public void ShiftCut(Project p,Clip c,int delta,bool slide){
         if(Tracks[c.Lane].Locked)throw new InvalidOperationException("Track locked.");
         var left=Clips.LastOrDefault(b=>b.Lane==c.Lane&&b.End==c.Start);

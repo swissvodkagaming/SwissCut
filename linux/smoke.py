@@ -30,7 +30,7 @@ def wait(condition):
         if errors or time.monotonic()>stop:
             raise RuntimeError((app.status.get_text(),errors))
         GLib.MainContext.default().iteration(False)
-        time.sleep(.005)
+        time.sleep(.001)
 
 def idle():
     wait(lambda: not app.busy)

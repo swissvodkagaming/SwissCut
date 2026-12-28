@@ -47,7 +47,7 @@ public sealed partial class Editor:Window
             Button? button=null;button=Btn(title,()=>Menu(button!,entries()),"","Panel");return button;
         }
         var files=Pop("File",FileItems);
-        var edit=Pop("Edit",()=>[("Undo       Ctrl+Z",()=>Undo(false)),("Redo       Ctrl+Y",()=>Undo(true)),("Split       S",Split),("Duplicate       Ctrl+D",Duplicate),("Copy style",Copy),("Paste style",Paste),("Delete       Del",Delete),("Preferences",Settings)]);
+        var edit=Pop("Edit",()=>[("Undo       Ctrl+Z",()=>Undo(false)),("Redo       Ctrl+Y",()=>Undo(true)),("Split       S",Split),("Duplicate       Ctrl+D",Duplicate),("Copy style",Copy),("Paste style",Paste),("Delete       Del",Delete),("Lift range",()=>RangeEdit("lift")),("Ripple delete range",()=>RangeEdit("extract")),("Keep only range",()=>RangeEdit("keep")),("Silence range",()=>RangeEdit("mute")),("Preferences",Settings)]);
         var seq=Pop("Sequence",Sequences);
         var toolbar=Dock(projectName,Row(new Image{Source=new BitmapImage(new Uri("pack://application:,,,/Assets/SwissCut.png")),Width=32,Margin=new(6,0,2,0)},T("SwissCut",16,"Ink",true),files,edit,seq,Pop("AI",AiMenu)),Row(Glyph("\uE713",Settings,"Preferences"),Glyph("\uE74E",()=>Save(false),"Save project  ·  Ctrl+S"),Btn("Queue",QueueWindow,"Background exports","Panel"),Btn("  Export   ↗  ",ExportDialog,"Ctrl+E","Accent")));
         projectName.HorizontalAlignment=HorizontalAlignment.Center;
@@ -156,6 +156,12 @@ public sealed partial class Editor:Window
         Change(()=>{S.AddTrack(false);S.Clips.Add(c);Selected=c;});
     }
     public void Marker(int f){Change(()=>{if(S.Marks.RemoveAll(m=>m.Frame==f)==0)S.Marks.Add(new(f,(S.Marks.Count+1).ToString()));});}
+    void RangeEdit(string mode){
+        if(InPoint==null||OutPoint==null){Say("Set In and Out first with I and O.");return;}
+        int start=InPoint.Value,end=OutPoint.Value;
+        Stop();
+        Change(()=>{S.EditRange(start,end,mode);Head=mode=="keep"?0:Math.Min(start,Math.Max(0,S.End-1));Selected=null;ClearRange();});
+    }
     void Mark(bool first){if(first)InPoint=Head;else OutPoint=Head+1;timeline.InvalidateVisual();Say($"Range   {InPoint??0} – {OutPoint??S.End}   (exclusive end)");}
     void ClearRange(){InPoint=OutPoint=null;timeline.InvalidateVisual();}
     void Stop(){playing=false;playback.Cancel();playButton.Content="\uE768";}

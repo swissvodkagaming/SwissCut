@@ -8,6 +8,7 @@ public static class Commands
 {
     // Required fields have no '?'. These definitions also generate the MCP input schemas.
     public static readonly Dictionary<string,string> Specs=new(){
+        ["range_edit"]="first:int end:int mode:str",
         ["sequence"]="width:int? height:int? fps:int? name:str?",
         ["new_sequence"]="name:str",["select_sequence"]="sequence:id",
         ["add_track"]="audio:bool name:str?",["remove_track"]="track:id",
@@ -179,6 +180,7 @@ public static class Commands
                     default:throw new ArgumentException("Invalid clip command.");
                 }
             }else switch(op){
+                case "range_edit":s.EditRange(o.Int("first"),o.Int("end"),o.Str("mode"));break;
                 case "sequence":
                     s.Width=o.Int("width",s.Width);s.Height=o.Int("height",s.Height);
                     if(o["fps"]!=null)s.SetFps(o.Int("fps"));s.Name=o["name"]?.GetValue<string>()??s.Name;break;

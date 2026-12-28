@@ -82,6 +82,12 @@ with SwissCut(folder, "edit,save,render") as sc:
     assert sc.export("draft.mp4", draft=True, end=30)["Seconds"] == 1
     assert sc.export("finished.mp4")["Seconds"] == 3
     call("restore", checkpoint=checkpoint)
+    for mode in ("mute","keep","extract","lift"):
+        info = call("range_edit", first=15, end=45, mode=mode)
+        assert info["frames"] == {"mute":90, "keep":30, "extract":60, "lift":90}[mode]
+        if mode=="mute":
+            assert call("inspect")["Sequences"][0]["Clips"][1]["Fx"]["Volume"]==0
+        call("undo")
     call("speed_ramp", clip=clip, steps=3, **{"from": .5, "to": 2})
     call("adjustment", start=0, length=40, fx={"Brightness": .1})
     call("new_sequence", name="Parent")

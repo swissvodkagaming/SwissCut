@@ -44,13 +44,13 @@ class Studio(Gtk.Window):
         self.timeline = Timeline(self)
         self.library = column()
         self.library.set_name("panel")
-        self.bin = column(label("PROJECT MEDIA", "header"), button("+  Import media", self.import_files, "accent"))
-        self.bin.set_name("panel")
-        self.bin.set_size_request(205, -1)
-        grow(self.bin, scroll(self.library))
-        self.bin.add(button("Add title", self.title_clip))
-        self.bin.add(button("Import captions", self.subtitles))
-        self.bin.add(button("Adjustment layer", self.adjustment))
+        self.media_panel = column(label("PROJECT MEDIA", "header"), button("+  Import media", self.import_files, "accent"))
+        self.media_panel.set_name("panel")
+        self.media_panel.set_size_request(205, -1)
+        grow(self.media_panel, scroll(self.library))
+        self.media_panel.add(button("Add title", self.title_clip))
+        self.media_panel.add(button("Import captions", self.subtitles))
+        self.media_panel.add(button("Adjustment layer", self.adjustment))
         self.viewer = Gtk.Stack()
         self.viewer.set_name("canvas")
         self.viewer.set_size_request(320, 170)
@@ -82,7 +82,7 @@ class Studio(Gtk.Window):
         transport = row(self.timecode, button("−1", lambda: self.seek(self.head-1)),
                         self.play_button, button("+1", lambda: self.seek(self.head+1)),
                         button("In", lambda: self.mark(True)), button("Out", lambda: self.mark(False)),
-                        button("Clear", self.clear_range))
+                        button("Clear", self.clear_range), button("Range…",self.range_edit))
         transport.set_halign(Gtk.Align.CENTER)
         self.program.add(transport)
         top = row(label("SwissCut", "brand"), button("Folder", self.choose_root), button("New", self.new),
@@ -114,7 +114,7 @@ class Studio(Gtk.Window):
         bottom.add(self.cancel_button)
         self.cancel_button.set_sensitive(False)
         content = column(top, gap=0)
-        upper = split(False, split(False, self.bin, self.program, 228, False), self.inspector, 1075)
+        upper = split(False, split(False, self.media_panel, self.program, 228, False), self.inspector, 1075)
         grow(content, split(True, upper, lower, 555))
         content.add(bottom)
         self.add(content)
@@ -638,6 +638,16 @@ class Studio(Gtk.Window):
     def clear_range(self):
         self.inpoint=self.outpoint=None
         self.timeline.queue_draw()
+
+    def range_edit(self):
+        if not self.ready() or self.inpoint is None or self.outpoint is None:
+            self.message("Set In and Out first with I and O.")
+            return
+        modes={"Ripple delete":"extract","Leave a gap":"lift","Keep only selection":"keep","Mute selection":"mute"}
+        choice=combo(list(modes))
+        if self.form("Edit all unlocked tracks",[("Range",choice)]):
+            self.edit("range_edit",first=self.inpoint,end=self.outpoint,mode=modes[choice.get_active_text()])
+            self.clear_range()
 
     def export(self):
         if not self.ready() or not self.end:
