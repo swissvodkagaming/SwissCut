@@ -1,5 +1,7 @@
 """Run against SWISSCUT_CLI. Only synthetic media is generated."""
 import asyncio
+import json
+import shutil
 import hashlib
 import os
 from pathlib import Path
@@ -63,6 +65,14 @@ with SwissCut(folder, "edit,save,render") as sc:
     call("undo")
     call("redo")
     call("save", path="edit.swisscut")
+    portable = Path(call("collect", folder="Travel")["file"])
+    assert portable.is_file() and not Path(json.loads(portable.read_bytes())["Media"][0]["Path"]).is_absolute()
+    moved = folder / "Moved"
+    shutil.copytree(portable.parent, moved)
+    call("open", path="Moved/Project.swisscut")
+    assert Path(call("inspect")["Media"][0]["Path"]).parent == moved
+    reject("collect", folder="../elsewhere")
+    reject("collect", folder="Travel")
     reject("save", path="edit.swisscut")
     reject("render", path="input.mp4")
     reject("render", path="../outside.mp4")
@@ -82,12 +92,19 @@ with SwissCut(folder, "edit,save,render") as sc:
     call("add_clip", asset=audio, fx={"Volume": .7, "In": .25, "Normalize": True})
     clip = call("inspect")["Sequences"][0]["Clips"][0]["Id"]
     assert call("remove_silence", clip=clip)["frames"] < 90
+    call("style",clip=clip,fx={"HighPass":85,"Mid":3,"MidQ":1.3,"MidHz":2700,"LowPass":15000,"DeEss":.3,"StereoWidth":1.25})
+    reject("style",clip=clip,fx={"MidQ":-1})
     assert sc.export("mix.wav")["Audio"]
     call("create", width=320, height=180)
     photo = call("import_media", path="photo.png")["Id"]
-    call("add_clip", asset=photo, fx={"Rotate": 15, "Blend": "screen"})
+    call("add_clip", asset=photo, fx={"Rotate": 15, "Blend": "screen", "Left": 12, "Top": 8, "Framing":"Fill", "Detail": .5, "Softness": .4})
     for ext in ("png", "jpg", "webp"):
         assert sc.export("image." + ext)["W"] == 320
+    clip=call("inspect")["Sequences"][0]["Clips"][0]["Id"]
+    reject("style",clip=clip,fx={"Left":80,"Right":35})
+    call("style",clip=clip,fx={"Framing":"Stretch"})
+    call("copy_clip", clip=clip)
+    assert call("frame",frame=1)[0].startswith(bytes([137])+b"PNG")
     assert before == digest()
     print("PASS transactional edits, rollback, permissions, renders and preserved originals")
 

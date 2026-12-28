@@ -16,6 +16,7 @@ public static class Commands
         ["title"]="text:str start:int length:int track:id? fx:obj?",
         ["adjustment"]="start:int length:int track:id? fx:obj",
         ["nest"]="sequence:id start:int track:id?",
+        ["copy_clip"]="clip:id start:int? track:id?",["edit_title"]="clip:id text:str",["reverse"]="clip:id enabled:bool",
         ["remove"]="clip:id ripple:bool?",["split"]="clip:id frame:int",
         ["trim"]="clip:id first:int end:int ripple:bool?",
         ["move"]="clip:id start:int track:id?",["duration"]="clip:id length:int",
@@ -106,6 +107,15 @@ public static class Commands
                     b.Length=Math.Max(1,checked((int)Math.Round(b.Length*b.Speed/speed)));b.Speed=speed;
                 }
                 switch(op){
+                    case "copy_clip":
+                        var copy=Disk.Clone(c);copy.Id=Guid.NewGuid();copy.Group=null;
+                        copy.Start=o.Int("start",c.End);copy.Lane=Lane(c.Lane);s.Clips.Add(copy);break;
+                    case "reverse":
+                        if(a==null||a.Still||c.Freeze)throw new ArgumentException("Choose a moving or audio clip.");
+                        c.Reverse=o.Flag("enabled");break;
+                    case "edit_title":
+                        if(c.AssetId!=null||c.Adjustment||c.SequenceId!=null)throw new ArgumentException("Choose a title clip.");
+                        c.Text=o.Str("text");break;
                     case "move": c.Start=start;c.Lane=Lane(c.Lane);break;
                     case "duration": c.Length=o.Int("length");break;
                     case "split": s.Split(c,frame);break;

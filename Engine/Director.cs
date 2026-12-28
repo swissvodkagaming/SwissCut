@@ -70,7 +70,7 @@ public sealed class Director(AiSettings config,Preferences preferences)
             progress($"Preparing pass {pass}/{passes}");
             string prompt="Task: "+request+"\n"+(pass>1?"Review the current draft. Only propose additional improvements. ":"")+
                 "Commands (fields ending in ? optional). Use IDs from current state. fx is a partial Style with case-sensitive properties. "+
-                "Common fields: Brightness (-1..1), Saturation, Contrast, Gamma, Exposure, Volume, Pan, Normalize, Compress, Denoise, In, Out, X, Y, Scale, Rotate, Opacity, Transition (Fade, Rise, Slide left), Box, Size, Ink.\n"+
+                "Common fields: Brightness (-1..1), Saturation, Contrast, Gamma, Exposure, Framing (Fit, Fill, Stretch), crop percentages Left, Right, Top, Bottom, Detail, Softness, Volume, Pan, Mid, MidHz, HighPass, LowPass, StereoWidth, DeEss, Normalize, Compress, Denoise, In, Out, X, Y, Scale, Rotate, Opacity, Transition (Fade, Rise, Slide left), Box, Size, Ink.\n"+
                 JsonSerializer.Serialize(new{operations=Commands.Specs,effects=Effects.Filters.Keys,project=Context(p,shareText),analysis,pass,passes});
             var attachments=await Attach(p,preferences,config,mode,folder,token);
             progress($"Planning pass {pass}/{passes}");

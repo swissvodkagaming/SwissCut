@@ -37,6 +37,10 @@ class SwissCut:
             raise RuntimeError(reply["error"]["message"])
         return reply["result"]
 
+    def cancel_current(self):
+        """Interrupt a pending tool call from the UI thread."""
+        self.send({"method": "notifications/cancelled", "params": {"requestId": self.counter}})
+
     def tools(self):
         return self.rpc("tools/list")["tools"]
 

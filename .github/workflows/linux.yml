@@ -28,8 +28,18 @@ jobs:
           python3 -m venv work/venv
           work/venv/bin/pip install -q mcp==1.28.1
       - name: Compile shared engine
-        run: dotnet publish linux/SwissCut.Linux.csproj -c Release -r linux-x64 --self-contained true -o release/linux/SwissCut -p:DebugType=None -p:DebugSymbols=false
+        run: bash linux/package.sh
       - name: Recipe and subtitle tests
         run: python3 tools/Automation/test_cli.py
       - name: Protocol, security and media integration
         run: work/venv/bin/python tools/Automation/test_mcp.py
+      - name: Exercise packaged GTK desktop
+        run: xvfb-run -a -s "-screen 0 1600x1000x24" /usr/bin/python3 linux/smoke.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: Linux-x64
+          path: |
+            release/linux/SwissCut-Linux-x64.tar.gz
+            release/linux/SHA256SUMS-linux.txt
+            work/linux-desktop.png

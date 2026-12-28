@@ -33,6 +33,13 @@ public sealed class Style
     public double Scale {get;set;}=100;
     public double Rotate {get;set;}
     public double Opacity {get;set;}=1;
+    public string Framing {get;set;}="Fit";
+    public double Left {get;set;}
+    public double Right {get;set;}
+    public double Top {get;set;}
+    public double Bottom {get;set;}
+    public double Detail {get;set;}
+    public double Softness {get;set;}
     public double CropX {get;set;}
     public double CropY {get;set;}
     public string Blend {get;set;}="normal";
@@ -61,6 +68,13 @@ public sealed class Style
     public string LutName {get;set;}="";
     public double Volume {get;set;}=1;
     public double Pan {get;set;}
+    public double HighPass {get;set;}
+    public double LowPass {get;set;}
+    public double Mid {get;set;}
+    public double MidHz {get;set;}=1500;
+    public double MidQ {get;set;}=1;
+    public double DeEss {get;set;}
+    public double StereoWidth {get;set;}=1;
     public double Bass {get;set;}
     public double Treble {get;set;}
     public double Pitch {get;set;}
@@ -175,6 +189,15 @@ public sealed class Project
             if(s.Fps<1||s.Width<2||s.Height<2||s.Tracks.Count==0)throw new InvalidDataException("Invalid sequence.");
             foreach(var c in s.Clips){
                 if(c.Lane<0||c.Lane>=s.Tracks.Count||c.Length<=0||c.Start<0||c.End<=c.Start||c.Offset<-.0001||c.Speed<=0||c.AssetId is Guid id&&!ids.ContainsKey(id)) throw new InvalidDataException("Invalid clip.");
+                var fx=c.Fx;
+                if(fx.Framing is not ("Fit" or "Fill" or "Stretch")||
+                   fx.Left<0||fx.Right<0||fx.Top<0||fx.Bottom<0||
+                   fx.Left+fx.Right>98||fx.Top+fx.Bottom>98||
+                   fx.Detail is <0 or >3||fx.Softness is <0 or >30||
+                   fx.HighPass is <0 or >1000||fx.LowPass is <0 or >20000||
+                   fx.Mid is <-20 or >20||fx.MidHz is <20 or >20000||fx.MidQ is <.1 or >10||
+                   fx.DeEss is <0 or >1||fx.StereoWidth is <0 or >2)
+                    throw new InvalidDataException("Invalid crop, framing or audio filter value.");
                 if(c.Fx.Blend is not ("normal" or "screen" or "multiply" or "difference" or "addition"))throw new InvalidDataException("Unknown blend.");
                 while(c.Fx.EffectIds.Count<c.Fx.Effects.Count)c.Fx.EffectIds.Add(Guid.NewGuid());
                 if(c.Fx.EffectIds.Count>c.Fx.Effects.Count)c.Fx.EffectIds.RemoveRange(c.Fx.Effects.Count,c.Fx.EffectIds.Count-c.Fx.Effects.Count);
@@ -202,7 +225,15 @@ public static class Disk
     public static string Home=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"SwissCut");
     public static T Clone<T>(T item)=>JsonSerializer.Deserialize<T>(JsonSerializer.SerializeToUtf8Bytes(item))!;
     public static T Read<T>(string path)=>JsonSerializer.Deserialize<T>(File.ReadAllBytes(path))??throw new InvalidDataException();
-    public static Project Load(string path){var p=Read<Project>(path);p.Validate();return p;}
+    public static Project Load(string path){
+        var p=Read<Project>(path);
+        // Only collected media can use portable, single-component relative references.
+        foreach(var a in p.Media){
+            if(a.Path.StartsWith(a.Id+"_",StringComparison.Ordinal)&&a.Path.IndexOfAny(['/', '\\', ':'])<0)
+                a.Path=Path.Combine(Path.GetDirectoryName(Path.GetFullPath(path))!,a.Path);
+        }
+        p.Validate();return p;
+    }
     public static void Write<T>(string path,T value,bool history=false,bool replace=true)
     {
         var dir=Path.GetDirectoryName(Path.GetFullPath(path))!; Directory.CreateDirectory(dir);
@@ -226,7 +257,7 @@ public static class Disk
             var dest=Path.Combine(folder,a.Id+"_"+a.Name);
             await using(var src=File.OpenRead(a.Path))
             await using(var target=new FileStream(dest,FileMode.CreateNew,FileAccess.Write))await src.CopyToAsync(target);
-            a.Path=dest;
+            a.Path=Path.GetFileName(dest);
         }
         Write(Path.Combine(folder,"Project.swisscut"),p,replace:false);
     }

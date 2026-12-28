@@ -49,10 +49,16 @@ public sealed partial class Editor
             }
             if(!S.Tracks[c.Lane].Audio){
                 Add(Heading("Transform"),Pair("Blend",Pick(new[]{"normal","screen","multiply","difference","addition"},f.Blend,v=>Change(()=>f.Blend=v)),82));
+                Add(Pair("Framing",Pick(new[]{"Fit","Fill","Stretch"},f.Framing,v=>Change(()=>f.Framing=v)),82));
                 if(f.Keys.Count==0){Num("Scale %",f.Scale,1,400,x=>f.Scale=x,.5);Num("X %",f.X,-100,100,x=>f.X=x,.1);Num("Y %",f.Y,-100,100,x=>f.Y=x,.1);}
                 else Add(Note("Edit position and scale in Motion."));
                 Num("Rotation",f.Rotate,-180,180,x=>f.Rotate=x,1);Num("Opacity",f.Opacity,0,1,x=>f.Opacity=x);
                 Num("Crop X %",f.CropX,0,49,x=>f.CropX=x,.5);Num("Crop Y %",f.CropY,0,49,x=>f.CropY=x,.5);
+                Add(Heading("Crop edges · %"));
+                Num("Left",f.Left,0,98-f.Right,x=>f.Left=x,.1);Num("Right",f.Right,0,98-f.Left,x=>f.Right=x,.1);
+                Num("Top",f.Top,0,98-f.Bottom,x=>f.Top=x,.1);Num("Bottom",f.Bottom,0,98-f.Top,x=>f.Bottom=x,.1);
+                Num("Sharpen",f.Detail,0,3,x=>f.Detail=x,.05);Num("Blur",f.Softness,0,30,x=>f.Softness=x,.1);
+                Add(Btn("Reset framing",()=>Change(()=>{f.Framing="Fit";f.Left=f.Right=f.Top=f.Bottom=f.CropX=f.CropY=0;})));
                 Flag("Chroma key",f.Chroma!="",x=>f.Chroma=x?"#00FF00":"");
                 if(f.Chroma!="")Text("Key color",f.Chroma,x=>f.Chroma=x);
                 Flag("Luma key",f.Luma,x=>f.Luma=x);
@@ -93,6 +99,13 @@ public sealed partial class Editor
             Add(Heading("Mix"));if(f.Keys.Count==0)Num("Gain ×",f.Volume,0,4,x=>f.Volume=x);else Add(Note("Use Motion to edit gain keyframes."));
             Num("Pan",f.Pan,-1,1,x=>f.Pan=x);Num("Pitch · st",f.Pitch,-12,12,x=>f.Pitch=x,.5);
             Add(Heading("Equalizer"));Num("Bass · dB",f.Bass,-20,20,x=>f.Bass=x,.5);Num("High · dB",f.Treble,-20,20,x=>f.Treble=x,.5);
+            Num("Mid · dB",f.Mid,-20,20,x=>f.Mid=x,.5);
+            Num("Mid · Hz",f.MidHz,20,20000,x=>f.MidHz=x,10);Num("Mid Q",f.MidQ,.1,10,x=>f.MidQ=x,.1);
+            Num("HP · Hz",f.HighPass,0,1000,x=>f.HighPass=x,5);Num("LP · Hz",f.LowPass,0,20000,x=>f.LowPass=x,100);
+            Num("De-ess",f.DeEss,0,1,x=>f.DeEss=x,.01);Num("Width",f.StereoWidth,0,2,x=>f.StereoWidth=x,.05);
+            Add(Note("Filter cutoff 0 disables the filter. Stereo width 0 sums to mono, 1 preserves the original width."),
+                Even(Btn("Voice clarity",()=>Change(()=>{f.HighPass=85;f.MidHz=2800;f.Mid=2.5;f.MidQ=1;f.DeEss=.3;f.Compress=f.Limit=true;})),
+                     Btn("Reset EQ",()=>Change(()=>{f.Mid=f.Bass=f.Treble=f.HighPass=f.LowPass=f.DeEss=0;f.StereoWidth=f.MidQ=1;f.MidHz=1500;}))));
             Num("Tail fade · s",f.AudioOut,0,Math.Max(.1,(double)c.Length/S.Fps),x=>f.AudioOut=x,.05);
             Flag("Noise reduction",f.Denoise,x=>f.Denoise=x);Flag("Gate",f.Gate,x=>f.Gate=x);Flag("Compressor",f.Compress,x=>f.Compress=x);Flag("Echo",f.Echo,x=>f.Echo=x);Flag("Dynamic normalization",f.Normalize,x=>f.Normalize=x);Flag("Limiter",f.Limit,x=>f.Limit=x);
             Add(Btn("Track mixer",Mixer));

@@ -140,6 +140,11 @@ public sealed class Graph:IDisposable
                 v.Add($"tpad=stop_mode=clone:stop_duration={F(part+.1)}");
                 v.Add("trim=duration="+F(part));
                 if(f.CropX!=0||f.CropY!=0)v.Add($"crop=iw*{F(1-f.CropX/50)}:ih*{F(1-f.CropY/50)}");
+                if(f.Left+f.Right+f.Top+f.Bottom>0)
+                    v.Add($"crop=w='max(2,iw*{F(1-(f.Left+f.Right)/100)})':h='max(2,ih*{F(1-(f.Top+f.Bottom)/100)})':x=iw*{F(f.Left/100)}:y=ih*{F(f.Top/100)}:exact=1");
+                if(f.Framing=="Fill")
+                    v.Add($"crop=w='max(2,min(iw,ih*{w}/{h}/sar))':h='max(2,min(ih,iw*{h}/{w}*sar))':exact=1");
+                if(f.Framing=="Stretch")v.Add($"setdar={w}/{h}");
                 var scale=f.Keys.Count==0?F(f.Scale):"100";
                 v.Add($"scale=w='max(2,round(min({w},dar*{h})*({scale})/100))':h='max(2,round(min({h},{w}/dar)*({scale})/100))':eval=frame:flags={(r.Preview?"bilinear":"lanczos")}");
                 v.Add("setsar=1");
@@ -153,6 +158,8 @@ public sealed class Graph:IDisposable
                     v.Add($"lut3d=file=grade{index}.cube:interp=tetrahedral");
                 }
                 if(f.Brightness!=0||f.Contrast!=1||f.Saturation!=1||f.Gamma!=1)v.Add($"eq=brightness={F(f.Brightness)}:contrast={F(f.Contrast)}:saturation={F(f.Saturation)}:gamma={F(f.Gamma)}");
+                if(f.Softness>0)v.Add("gblur=sigma="+F(f.Softness));
+                if(f.Detail>0)v.Add("unsharp=5:5:"+F(f.Detail));
                 foreach(string name in f.Effects)if(name!="Optical flow")v.Add(Effects.Filters[name]);
                 v.Add("format=rgba");
                 if(f.Chroma.Length>0)v.Add("colorkey=0x"+ColorCode(f.Chroma)[1..]+":"+F(f.Tolerance)+":0.08");
@@ -200,6 +207,14 @@ public sealed class Graph:IDisposable
                 while(speed>2){b.Add("atempo=2");speed/=2;}
                 if(speed!=1)b.Add("atempo="+F(speed));
                 if(f.Pitch!=0)b.Add("rubberband=pitch="+F(Math.Pow(2,f.Pitch/12)));
+                if(f.HighPass>0)b.Add("highpass=f="+F(f.HighPass));
+                if(f.LowPass>0)b.Add("lowpass=f="+F(f.LowPass));
+                if(f.Mid!=0)b.Add($"equalizer=f={F(f.MidHz)}:t=q:w={F(f.MidQ)}:g={F(f.Mid)}");
+                if(f.DeEss>0)b.Add("deesser=i="+F(f.DeEss));
+                if(f.StereoWidth!=1){
+                    string same=F((1+f.StereoWidth)/2),other=F((1-f.StereoWidth)/2);
+                    b.Add($"pan=stereo|c0={same}*c0+{other}*c1|c1={same}*c1+{other}*c0".Replace("+-","-"));
+                }
                 if(f.Denoise)b.Add("afftdn=nf=-25");
                 if(f.Gate)b.Add("agate");
                 if(f.Bass!=0)b.Add("bass=g="+F(f.Bass));
