@@ -8,7 +8,7 @@ jobs:
     timeout-minutes: 35
     env:
       DOTNET_CLI_TELEMETRY_OPTOUT: '1'
-      SWISSCUT_CLI: ${{ github.workspace }}\release\alpha\SwissCut\SwissCut.Cli.exe
+      SWISSCUT_CLI: ${{ github.workspace }}\release\0.3.0-alpha.1\SwissCut\SwissCut.Cli.exe
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -48,6 +48,6 @@ jobs:
           name: Windows-x64
           if-no-files-found: error
           path: |
-            release/alpha/*.zip
-            release/alpha/*Setup.exe
-            release/alpha/SHA256SUMS.txt
+            release/0.3.0-alpha.1/*.zip
+            release/0.3.0-alpha.1/*Setup.exe
+            release/0.3.0-alpha.1/SHA256SUMS.txt

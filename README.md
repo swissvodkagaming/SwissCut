@@ -2,17 +2,29 @@
 
 <img src="Assets/SwissCut.png" width="64" alt="SwissCut icon">
 
-SwissCut 0.2.0-alpha.1 is a local-first Windows x64 video, audio and still-image editor. WPF provides the desktop interface. FFmpeg processes the media on your machine. Manual editing, saving and export need no account, AI service or network. There is no telemetry, watermark or subscription.
+SwissCut 0.3.0-alpha.1 is a local-first video, audio and still-image editor with separate Windows x64 (WPF) and Linux x86-64 (GTK) desktops. FFmpeg processes the media on your machine. Manual editing, saving and export need no account, AI service or network. There is no telemetry, watermark or subscription.
 
 ![SwissCut editing a generated test pattern](docs/editor.png)
 
-## Install
+## Linux x86-64
+
+Download the separate **SwissCut-Linux-x64.tar.gz** package. Follow the [Linux installation and editing guide](docs/Linux.md) for dependencies, portable projects and local AI. Tested on Ubuntu 24.04 under Xvfb.
+
+![Linux timeline and audio inspector](docs/linux-desktop.png)
+
+## Windows x64
 
 1. Use Windows 10 or 11 x64. CPU rendering is supported. NVIDIA, Intel and AMD encoding require compatible hardware and drivers. RAM, disk and decoding requirements depend on resolution, effects and track count. Start with proxies for large media.
 2. Install a current full [FFmpeg build](https://ffmpeg.org/download.html) including ffprobe. Put both executables on PATH or beside SwissCut.exe and SwissCut.Cli.exe. Restart the app after changing PATH. Development used a Gyan full build with libx264 and FFmpeg's file-based filter graph option. Some features such as Whisper or pitch shifting require additional filters.
 3. Extract the complete portable ZIP or run SwissCut-Setup.exe from [Releases](https://github.com/swissvodkagaming/SwissCut/releases). Start SwissCut.exe. The alpha is unsigned and includes its .NET runtime. For a source build see [development](DEVELOPER.md).
 
-## Choose a workflow
+## Shared editing tools
+
+Use In and Out to mark a section. Lift leaves a gap, ripple delete closes it, keep isolates the marked section and mute silences it. Open the stereo mix meter to spot overloads or jump to a peak. The picture inspector supports Fit, Fill, Stretch and separate edge crops. Sound includes parametric mid EQ, filters, de-essing and stereo width.
+
+Choose Collect to move a project with its assets between systems. One asset copy per media entry is stored next to portable references. For application source recovery see [version history](docs/History.md).
+
+## Windows workflows
 
 - **Audio** — Import a recording, append it to an audio track, trim or split it and open Sound to adjust gain, balance, fades, EQ, dynamics and noise reduction. Audio-only timelines default to WAV. Select FLAC, MP3, AAC, Opus or Vorbis for other formats.
 - **Images** — Add a photo on an empty default canvas to match its dimensions rounded up to even pixels. Stack layers and titles, crop, rotate, mask, blend or grade, then export the playhead frame as PNG, JPEG or WebP. A still-only composition defaults to PNG. This is a layer compositor without a brush or raw photo development tools.
@@ -22,7 +34,7 @@ SwissCut 0.2.0-alpha.1 is a local-first Windows x64 video, audio and still-image
 
 The alpha uses integer frame rates, an SDR pipeline and one active sequence. AI quality and optional API features vary by model. See [roadmap](ROADMAP.md) for open work.
 
-## Preferences
+## Windows preferences
 
 Open the gear button to choose project, cache and model directories, keyboard shortcuts, preview proxies, CPU thread budget and the theme. Test hardware encoders there before selecting a GPU output. For a large source, try 540p and proxies. The preview setting never changes the export size or substitutes a proxy for the original at export.
 

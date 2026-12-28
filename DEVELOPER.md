@@ -1,5 +1,9 @@
 # SwissCut development
 
+See the [Linux build guide](docs/Linux.md) and [source recovery policy](docs/History.md). Both desktops use Core and Engine. Linux uses Pango/Cairo for titles and GStreamer for playback.
+
+## Windows build
+
 Build from the repository root on Windows x64 with .NET 8 SDK, current Windows Desktop runtime packs and a full FFmpeg build on PATH. The tested toolchain used SDK 8.0.428, runtime packs 8.0.34 and Inno Setup 6.7.3. Python 3.12 is used for the optional SDK and client tests.
 
 ```powershell
@@ -8,13 +12,13 @@ dotnet build tools/Automation/SwissCut.Cli.csproj
 dotnet run --project tests -- cpu
 dotnet run --project tests -- formats
 powershell -NoProfile -File tools/Package.ps1
-$env:SWISSCUT_CLI = (Resolve-Path release/alpha/SwissCut/SwissCut.Cli.exe).Path
+$env:SWISSCUT_CLI = (Resolve-Path release/0.3.0-alpha.1/SwissCut/SwissCut.Cli.exe).Path
 python tools/Automation/test_cli.py
 python -m pip install mcp==1.28.1
 python tools/Automation/test_mcp.py
 ```
 
-Packaging creates a fresh staging folder under release/alpha and replaces only generated alpha artifacts. Use -Offline for cached runtime packs. The CLI and editor ship as separate self-contained executables. The Inno compiler is optional. Verify.ps1 tests an isolated installer and uninstall. Run tests without the cpu argument on a CUDA/NVENC system. Use the ollama or director test argument followed by an installed model ID for live local tests.
+Packaging creates a fresh staging folder under release/0.3.0-alpha.1 and refuses to replace an existing build. Use -Offline for cached runtime packs. The CLI and editor ship as separate self-contained executables. The Inno compiler is optional. Verify.ps1 tests an isolated installer and uninstall. Run tests without the cpu argument on a CUDA/NVENC system. Use the ollama or director test argument followed by an installed model ID for live local tests.
 
 Test fixtures are generated under work. Place a short voice.wav and verified ggml-tiny.bin there to enable the optional transcription test. Set SWISSCUT_AUDIO_TEST=1 to include muted WinMM playback. GPU tests require an NVIDIA device. The installer accepts /VERIFY=1 for test runs with shortcuts redirected under the installation directory and no uninstall registration.
 

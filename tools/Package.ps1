@@ -2,19 +2,16 @@ param([switch]$Offline)
 $ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath (Split-Path -Parent $PSScriptRoot)
 $root = (Get-Location).Path
-$out = Join-Path $root 'release\alpha'
+$out = Join-Path $root 'release\0.3.0-alpha.1'
 $dest = Join-Path $out 'SwissCut'
-if (Test-Path -LiteralPath $dest) {
-    $previous = Join-Path $root ('work\alpha-' + [guid]::NewGuid().ToString('N'))
-    New-Item -ItemType Directory -Path (Split-Path -Parent $previous) -Force | Out-Null
-    if ((Resolve-Path -LiteralPath $dest).Path -ne "$root\release\alpha\SwissCut") { throw 'Unexpected staging path' }
-    Move-Item -LiteralPath $dest -Destination $previous
+if (Test-Path -LiteralPath $out) {
+    throw "Release folder already exists. Use a new version or a clean build tree. Existing packages are protected."
 }
 $env:DOTNET_CLI_TELEMETRY_OPTOUT='1'
 $restore = @()
 if ($Offline) { $restore = @('--source','.') }
 foreach ($project in @('SwissCut.csproj','tools\Automation\SwissCut.Cli.csproj')) {
-    dotnet publish $project -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:UseSharedCompilation=false -p:DebugType=None -p:DebugSymbols=false @restore -o $dest -v:q
+    dotnet publish $project -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:UseSharedCompilation=false -p:DebugType=None -p:DebugSymbols=false @restore -o $dest -v:q
     if ($LASTEXITCODE) { throw "Publish failed for $project" }
 }
 $lic = Join-Path $dest 'Licenses'

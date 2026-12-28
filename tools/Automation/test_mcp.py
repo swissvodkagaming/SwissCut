@@ -100,6 +100,9 @@ with SwissCut(folder, "edit,save,render") as sc:
     assert call("remove_silence", clip=clip)["frames"] < 90
     call("style",clip=clip,fx={"HighPass":85,"Mid":3,"MidQ":1.3,"MidHz":2700,"LowPass":15000,"DeEss":.3,"StereoWidth":1.25})
     reject("style",clip=clip,fx={"MidQ":-1})
+    meter = call("mix_meter")
+    assert -140 < meter["Left"]["RmsDb"] < 0 and len(meter["Right"]["Envelope"])==1024
+    reject("mix_meter",first=20,end=10)
     assert sc.export("mix.wav")["Audio"]
     call("create", width=320, height=180)
     photo = call("import_media", path="photo.png")["Id"]

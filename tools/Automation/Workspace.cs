@@ -74,6 +74,7 @@ sealed class Workspace
         ["batch"]=("edit","actions:list","Apply up to 256 commands atomically. Each has op plus the fields listed by schema."),
         ["probe"]=("read","path:str","Inspect local media or validate a completed export."),
         ["analyze"]=("read","asset:id kind:str count:int? threshold:num? minimum:num?","kind = scenes, beats, motion or waveform (includes silence). Analysis times in seconds."),
+        ["mix_meter"]=("read","first:int? end:int?","Measure stereo peak, RMS, overload counts and envelopes across a timeline range."),
         ["subtitles"]=("read","","Retrieve timestamped timeline text as SRT."),
         ["import_subtitles"]=("edit","path:str","Import SRT, VTT or ASS cues onto a new editable track."),
         ["transcribe"]=("edit","model:str","Run local Whisper with a workspace .bin model and add editable captions."),
@@ -160,6 +161,9 @@ sealed class Workspace
                 if(tool=="relink"){asset.Id=Asset().Id;next.Media.RemoveAll(a=>a.Id==asset.Id);}
                 next.Media.Add(asset);Commit(next);return asset;
             case "batch":return Commit(await Commands.Apply(project,o["actions"]!.AsArray(),ct));
+            case "mix_meter":
+                int first=o.Int("first");
+                return await MixAnalysis.Inspect(Request() with{Start=first,Count=o.Int("end",s.End)-first},ct);
             case "subtitles":return new{srt=Captions.Serialize(s,".srt")};
             case "import_subtitles":case "transcribe":
                 List<Clip> cues;

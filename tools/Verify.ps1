@@ -3,7 +3,7 @@ Set-Location -LiteralPath (Split-Path -Parent $PSScriptRoot)
 $root=(Get-Location).Path
 $test=Join-Path $root ("work\install-"+[guid]::NewGuid().ToString("N"))
 if(Test-Path -LiteralPath $test){throw "Expected unused test path"}
-$setup=Join-Path $root "release\alpha\SwissCut-Setup.exe"
+$setup=Join-Path $root "release\0.3.0-alpha.1\SwissCut-Setup.exe"
 $log="$test.log"
 $p=Start-Process -WindowStyle Hidden -FilePath $setup -ArgumentList @('/VERIFY=1','/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-','/TASKS=desktopicon',('/DIR="'+$test+'"'),('/LOG="'+$log+'"')) -PassThru -Wait
 if($p.ExitCode -ne 0){throw "Setup failed with exit code $($p.ExitCode). Check $log"}

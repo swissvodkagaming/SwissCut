@@ -98,7 +98,7 @@ class Studio(Gtk.Window):
         bar = row(button("+ Video", lambda: self.edit("add_track", audio=False)),
                   button("+ Audio", lambda: self.edit("add_track", audio=True)),
                   button("Split", self.split_clip), button("Delete", self.remove_clip),
-                  button("Marker", self.marker), self.snap, self.ripple, button("Analyze", self.analyze))
+                  button("Marker", self.marker), self.snap, self.ripple, button("Analyze", self.analyze), button("Mix meter", self.measure_mix))
         bar.set_name("rail")
         grow(bar, label("M mute   H hide   L lock", "muted"))
         bar.add(button("−", lambda: self.timeline.set_zoom(.8)))
@@ -559,6 +559,46 @@ class Studio(Gtk.Window):
             if self.confirm(f"Place {len(frames)} markers on the timeline?"):
                 self.edit("batch",actions=[dict(op="marker",frame=c["Start"]+(c["Length"]-n if c["Reverse"] else n),text=kind) for n in frames])
         self.run(lambda:self.call("analyze",asset=a["Id"],kind=kind),done,"Analyzing locally…")
+
+    def measure_mix(self):
+        if not self.ready() or not self.end:
+            return
+        first,end=self.inpoint or 0,self.outpoint or self.end
+        self.run(lambda:self.call("mix_meter",first=first,end=end),self.show_mix,"Measuring the rendered stereo mix…")
+        self.cancel_button.set_sensitive(True)
+
+    def show_mix(self, meter):
+        first,end=meter["First"],meter["End"]
+        cursor=number(first,first,end-1)
+        fields=[]
+        def draw(view,cr,channel):
+            w=view.get_allocated_width()
+            cr.set_source_rgb(.05,.07,.09)
+            cr.paint()
+            data=channel["Envelope"]
+            for i,peak in enumerate(data):
+                amp=47*min(1,peak)
+                cr.set_source_rgb(*((1,.27,.4) if peak>1 else (.37,.81,.73)))
+                cr.rectangle(w*i/len(data),50-amp,1,amp*2)
+                cr.fill()
+            cr.set_source_rgb(1,1,1)
+            cr.rectangle(w*(cursor.get_value()-first)/(end-first),0,2,100)
+            cr.fill()
+        def choose(view,event):
+            cursor.set_value(first+int((end-first)*event.x/view.get_allocated_width()))
+        for name in ("Left","Right"):
+            c=meter[name]
+            fields.append(("",label(f"{name}    Peak {c['PeakDb']} dBFS    RMS {c['RmsDb']} dBFS    {c['Overloads']} samples above full scale")))
+            canvas=Gtk.DrawingArea()
+            canvas.set_size_request(620,100)
+            canvas.connect("draw",draw,c)
+            canvas.add_events(Gdk.EventMask.BUTTON_PRESS_MASK)
+            canvas.connect("button-press-event",choose)
+            cursor.connect("value-changed",lambda w,area=canvas:area.queue_draw())
+            fields.append(("",canvas))
+        fields.append(("Click either waveform to select a frame",cursor))
+        if self.form("Stereo mix before encoding",fields,"Jump to frame"):
+            self.seek(cursor.get_value_as_int())
 
     def assist(self):
         if not self.ready():

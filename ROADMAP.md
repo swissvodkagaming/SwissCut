@@ -1,6 +1,6 @@
 # SwissCut roadmap
 
-SwissCut 0.2 is an experimental Windows alpha. See the change log for current automation features.
+SwissCut 0.3 is an experimental Windows and Linux alpha. See the change log for current automation features.
 
 | Milestone | Available | Outstanding |
 | --- | --- | --- |
@@ -8,7 +8,7 @@ SwissCut 0.2 is an experimental Windows alpha. See the change log for current au
 | 2. Timeline | Multiple sequences, tracks, lock/hide/mute, split, trim, drag, ripple, roll, slip, slide, linked movement, markers, freeze, reverse, undo | Full magnetic editing, full compound clip transforms, multicam, arbitrary adjustment filters, continuous speed ramps, fractional timebase |
 | 3. Playback and delivery | Shared composition graph, frame stepping, audio output, quality and bitrate options, background queue, range, master, GIF, transparent and audio-only outputs | Audio-clock drift correction, arbitrary long-graph segmentation, format-by-format hardware qualification, image sequence ingest |
 | 4. Effects | Ordered filter registry, preset files, fades, crossfade, animated entrances, optical flow, stabilization and transform/gain keyframes | Animated effect parameters, Bezier handles, camera paths, shake, particles, advanced transition catalog |
-| 5. Sound and color | Track gain, pan, pitch, processing, audio alignment, beat markers, SDR controls, RGB midpoints, LUT import, four snapshot scopes | HDR and wide-gamut pipeline, interactive hue curves, wheels, LUT generation, shot matching, parametric EQ, loudness metering, sidechain compression, instrument separation and VST3 |
+| 5. Sound and color | Track gain, pan, pitch, processing, audio alignment, beat markers, SDR controls, RGB midpoints, LUT import, four snapshot scopes | HDR and wide-gamut pipeline, interactive hue curves, wheels, LUT generation, shot matching, multiband dynamic EQ, integrated loudness metering, sidechain compression, instrument separation and VST3 |
 | 6. Titles | System fonts, styled titles and subtitles, RTL, animated transforms, SRT, ASS and VTT timing and text | Full rich subtitle styling, per-character and word animation, karaoke, graphics and licensed sound libraries |
 | 7. Local tools | Optional Tiny/Base Whisper downloads, local transcription and English translation, scene and beat detection | SAM 2 segmentation, tracking, reframing, inpainting, Real-ESRGAN, RIFE, Demucs and text-based editing remain candidates. Evaluate each checkpoint and runtime license, VRAM use and output quality before integration. |
 | 8. Composition | Ordered overlays, crop, rotation, opacity, chroma and luma keys, feathered geometric masks, perspective preset, alpha rendering | More blend modes, animated mask paths, rotoscoping, nodes, shapes, 3D cameras and custom shaders |

@@ -108,7 +108,7 @@ public sealed partial class Editor
                      Btn("Reset EQ",()=>Change(()=>{f.Mid=f.Bass=f.Treble=f.HighPass=f.LowPass=f.DeEss=0;f.StereoWidth=f.MidQ=1;f.MidHz=1500;}))));
             Num("Tail fade · s",f.AudioOut,0,Math.Max(.1,(double)c.Length/S.Fps),x=>f.AudioOut=x,.05);
             Flag("Noise reduction",f.Denoise,x=>f.Denoise=x);Flag("Gate",f.Gate,x=>f.Gate=x);Flag("Compressor",f.Compress,x=>f.Compress=x);Flag("Echo",f.Echo,x=>f.Echo=x);Flag("Dynamic normalization",f.Normalize,x=>f.Normalize=x);Flag("Limiter",f.Limit,x=>f.Limit=x);
-            Add(Btn("Track mixer",Mixer));
+            Add(Even(Btn("Track mixer",Mixer),Btn("Inspect mix",MixView)));
         }else{
             Add(Heading("Transform and gain"),Note("Set the playhead inside the clip. Add two or more keyframes to animate."));
             var k=f.At(Math.Clamp(Head-c.Start,0,c.Length-1));

@@ -15,7 +15,7 @@ DisableDirPage=no
 DisableProgramGroupPage=yes
 WizardStyle=modern
 SetupIconFile=..\Assets\SwissCut.ico
-OutputDir=..\release\alpha
+OutputDir=..\release\0.3.0-alpha.1
 OutputBaseFilename=SwissCut-Setup
 Compression=zip/3
 SolidCompression=yes
@@ -24,7 +24,7 @@ CreateUninstallRegKey=not IsVerification
 [Tasks]
 Name: "desktopicon"; Description: "Create a desktop shortcut"
 [Files]
-Source: "..\release\alpha\SwissCut\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\release\0.3.0-alpha.1\SwissCut\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 [Icons]
 Name: "{userprograms}\SwissCut Alpha"; Filename: "{app}\SwissCut.exe"; WorkingDir: "{app}"; Check: not IsVerification
 Name: "{userdesktop}\SwissCut Alpha"; Filename: "{app}\SwissCut.exe"; WorkingDir: "{app}"; Tasks: desktopicon; Check: not IsVerification

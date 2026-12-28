@@ -1,5 +1,7 @@
 # Assistant and Director
 
+These settings apply to Windows. For the local Ollama dialog in the GTK version see [Linux AI](Linux.md).
+
 Use **AI → AI settings & agent access**. Select Ollama, start your local server, then **Test & list models**. Select an installed model or type its ID. Save settings. For a first test with a short sequence, enable JSON mode if supported and ask Assistant to set Saturation to 0 on the first clip. Inspect the proposed operations, apply, then use Ctrl+Z to undo. A checkpoint is written to %LOCALAPPDATA%/SwissCut/Checkpoints before Apply.
 
 ## Network and model controls
